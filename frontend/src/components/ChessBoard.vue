@@ -76,6 +76,7 @@ const squares = computed(() => {
 .board {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
   width: min(80vw, 560px);
   aspect-ratio: 1;
   border-radius: 8px;
@@ -89,6 +90,7 @@ const squares = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+  aspect-ratio: 1;
 }
 
 .light { background: #b9c4d4; }
@@ -100,6 +102,7 @@ const squares = computed(() => {
 .piece {
   font-size: min(9vw, 62px);
   line-height: 1;
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', 'DejaVu Sans', sans-serif;
 }
 
 .white-piece {
