@@ -51,3 +51,7 @@ src/main/java/chess/
   web/      ChessApplication, GameController, GameService, RootController
 frontend/   Vue 3 + Vite SPA (ChessBoard.vue, WatchView.vue)
 ```
+
+## License
+
+[MIT](LICENSE) © Ivar Mällas
