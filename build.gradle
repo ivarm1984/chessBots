@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.diffplug.spotless' version '7.0.2'
+    id 'com.github.node-gradle.node' version '7.1.0'
+}
+
+application {
+    mainClass = 'chess.web.ChessApplication'
+}
+
+group = 'chess'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.5'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.assertj:assertj-core:3.27.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+    useJUnitPlatform {
+        excludeTags 'slow'
+    }
+    maxHeapSize = '2g'
+}
+
+task slowTest(type: Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'slow'
+    }
+    maxHeapSize = '2g'
+    testLogging {
+        showStandardStreams = true
+    }
+    outputs.upToDateWhen { false }
+}
+
+node {
+    nodeProjectDir = file("${projectDir}/frontend")
+}
+
+task buildFrontend(type: NpmTask) {
+    dependsOn npmInstall
+    args = ['run', 'build']
+    inputs.dir('frontend/src')
+    inputs.file('frontend/package.json')
+    inputs.file('frontend/vite.config.js')
+    outputs.dir('src/main/resources/static')
+}
+
+processResources.dependsOn buildFrontend
+
+spotless {
+    java {
+        eclipse()
+        importOrder()
+        removeUnusedImports()
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['src/test/java']
+        }
+    }
+}
