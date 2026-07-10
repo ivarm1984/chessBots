@@ -72,7 +72,48 @@ promotion, draws), `Bot` interface, `BotFactory`, step-based bot-vs-bot
 - [ ] **Bot-vs-bot tournament runner** + Elo/rating so each new rung can be
   proven to beat the previous ones (mirror the poker project's batch sim).
 - [ ] **Human-vs-bot** mode in the UI (click-to-move, legal-move highlighting).
-- [ ] Show engine eval / principal variation in the Watch UI.
+
+(Surfacing the engine's evaluation in the UI lives in **Analysis & insight**
+below.)
+
+---
+
+## Analysis & insight (beyond the bots)
+
+An **analysis layer** that narrates a game by surfacing what the search already
+computes — run independently of the two playing bots, on every position.
+
+- [ ] **Advantage bar** beside the board showing who stands better. Drive it
+  from a **search-based** evaluation (a fixed-depth search used purely as an
+  analyzer), *not* the crude static material eval — the static number misreads
+  tactics (e.g. "up a pawn" while getting mated). Format in pawns (`+2.5`,
+  `-1.3`) and render a forced mate as `M3` rather than a huge number.
+- [ ] **Evaluation-over-time chart** — a small line/sparkline of eval vs. move
+  number for the whole game. Blunders show up as a cliff in the line, which is
+  exactly what makes a weak bot's loss legible.
+- [ ] **Move-quality markers** — derive an inaccuracy / mistake / blunder tag
+  (and a "strong move" tag) from the eval swing between consecutive positions.
+- [ ] **Principal variation** — show the best line the analyzer expects from the
+  current position (the search already produces it).
+- [ ] **Candidate moves** — the top few moves with their evals, so you can see
+  *why* a bot's choice was strong or weak versus the best available.
+- [ ] **Average centipawn loss per bot** as a strength metric — pairs with the
+  tournament runner (a lower average loss = a stronger rung).
+
+Board overlays and telemetry:
+
+- [ ] Overlays: arrows for the last move / main threat, highlight the side in
+  check, mark hanging (attacked-and-undefended) pieces, square-control heatmap.
+- [ ] Engine telemetry in the UI: nodes searched, depth reached, time per move.
+
+Game utilities:
+
+- [ ] Export **PGN**, load a position from **FEN**, flip the board, take back a
+  move.
+
+Implementation sketch: add an `Analyzer` (returns score + principal variation +
+mate flag from a fixed-depth search), extend `GameSnapshot` with
+`eval` / `pv` / `mate`, and render the advantage bar + chart in `WatchView`.
 
 ---
 
@@ -98,8 +139,10 @@ roughly easiest-first.
 ## Near-term next steps (suggested order)
 
 1. Piece-square tables in `Evaluator` → ship **Bot 4 (Strategist)**.
-2. Bot-vs-bot tournament runner + win-rate table, so improvements are provable.
-3. Move ordering + quiescence + iterative deepening → **Bot 5 (Deep Thinker)**.
-4. Zobrist hashing → transposition table, then the opening book → **Bot 6**.
-5. Then decide: start the ML track (Bot 7), or branch into **Breakthrough** to
+2. Analysis layer: `Analyzer` + advantage bar + eval-over-time chart in the
+   Watch UI (reuses existing search; most visible upgrade beyond the bots).
+3. Bot-vs-bot tournament runner + win-rate table, so improvements are provable.
+4. Move ordering + quiescence + iterative deepening → **Bot 5 (Deep Thinker)**.
+5. Zobrist hashing → transposition table, then the opening book → **Bot 6**.
+6. Then decide: start the ML track (Bot 7), or branch into **Breakthrough** to
    re-run Tiers 1–5 on a simpler game.
